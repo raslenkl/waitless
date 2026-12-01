@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Café Demo · WaitLess for venues</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#152022">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="WL Staff">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root { --ch:#152022; --ch2:#26363A; --lime:#D9FA71; --cream:#F6F3EA; --muted:#9AA5A3; }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  html, body { background:var(--ch); }
+  body { font-family:Inter, -apple-system, system-ui, sans-serif; color:var(--cream); min-height:100dvh; -webkit-font-smoothing:antialiased;
+         padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 20px); }
+  .wrap { max-width:480px; margin:0 auto; display:flex; flex-direction:column; min-height:calc(100dvh - 40px); }
+  .bar { display:flex; align-items:center; gap:10px; }
+  .brand { font-weight:800; font-size:19px; }
+  .brand small { font-weight:600; color:var(--muted); font-size:14px; margin-left:4px; }
+  .conn { margin-left:auto; font-size:12px; font-weight:700; display:flex; align-items:center; gap:6px; color:var(--muted); }
+  .conn i { width:8px; height:8px; border-radius:50%; background:#6B7476; }
+  .conn.on { color:var(--lime); } .conn.on i { background:var(--lime); animation:blink 1.4s infinite; }
+  @keyframes blink { 50% { opacity:.25; } }
+
+  .venue { margin-top:22px; }
+  .venue h1 { font-size:30px; font-weight:900; letter-spacing:-.02em; }
+  .venue p { color:var(--muted); font-size:14px; margin-top:2px; }
+
+  .now { margin-top:18px; background:var(--ch2); border-radius:22px; padding:16px 18px; display:flex; align-items:center; gap:14px; }
+  .now .dot { width:46px; height:46px; border-radius:50%; flex:none; display:grid; place-items:center; transition:background .3s; }
+  .now .dot::after { content:''; width:14px; height:14px; border-radius:50%; background:var(--ch); }
+  .now small { display:block; font-size:12px; font-weight:700; letter-spacing:.06em; color:var(--muted); text-transform:uppercase; }
+  .now b { display:block; font-size:24px; font-weight:900; letter-spacing:-.01em; margin-top:1px; }
+  .now span { display:block; font-size:13px; color:var(--muted); margin-top:2px; }
+
+  h2 { margin-top:24px; font-size:15px; font-weight:700; color:var(--muted); }
+  .btns { display:grid; gap:12px; margin-top:12px; }
+  .opt { position:relative; border:0; border-radius:22px; padding:20px 20px; text-align:left; font-family:inherit; color:var(--ch);
+         display:flex; align-items:center; gap:14px; cursor:pointer; transition:transform .12s, box-shadow .2s, opacity .2s;
+         box-shadow:inset 0 0 0 0 var(--cream); min-height:84px; }
+  .opt:active { transform:scale(.97); }
+  .opt b { font-size:24px; font-weight:900; letter-spacing:-.01em; display:block; }
+  .opt span { font-size:14px; font-weight:600; opacity:.75; }
+  .opt .check { margin-left:auto; width:34px; height:34px; border-radius:50%; background:var(--ch); display:grid; place-items:center;
+                opacity:0; transform:scale(.5); transition:.25s; flex:none; }
+  .opt.sel { box-shadow:inset 0 0 0 4px var(--ch), 0 0 0 3px var(--cream); }
+  .opt.sel .check { opacity:1; transform:scale(1); }
+  .opt.busy .check { opacity:1; transform:scale(1); }
+  .opt.busy .check svg { display:none; }
+  .opt.busy .check::after { content:''; width:16px; height:16px; border:3px solid var(--lime); border-right-color:transparent; border-radius:50%; animation:spin .7s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .dim .opt:not(.busy) { opacity:.55; }
+
+  .msg { min-height:22px; margin-top:14px; font-size:14px; font-weight:600; text-align:center; color:var(--lime); transition:opacity .3s; }
+  .msg.err { color:#F16D68; }
+  .foot { margin-top:auto; padding-top:20px; display:flex; flex-direction:column; align-items:center; gap:10px; }
+  .foot a { color:var(--cream); font-weight:700; font-size:15px; text-decoration:none; background:var(--ch2); padding:13px 20px;
+            border-radius:999px; display:flex; align-items:center; gap:8px; }
+  .foot p { font-size:12px; color:var(--muted); text-align:center; line-height:1.45; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <span id="logo"></span><span class="brand">WaitLess<small>for venues</small></span>
+    <span class="conn" id="conn"><i></i><span>Connecting</span></span>
+  </div>
+
+  <div class="venue">
+    <h1>Café Demo</h1>
+    <p>El Menzah 6, Tunis · Staff dashboard</p>
+  </div>
+
+  <div class="now">
+    <div class="dot" id="nowDot" style="background:#6B7476"></div>
+    <div><small>Customers see now</small><b id="nowLabel">…</b><span id="nowTime">Loading</span></div>
+  </div>
+
+  <h2>Tap your café's status right now</h2>
+  <div class="btns" id="btns"></div>
+  <div class="msg" id="msg"></div>
+
+  <div class="foot">
+    <a href="./" target="_blank" rel="noopener">Open customer view <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 2h7v7M12 2 3 11"/></svg></a>
+    <p>One tap updates every customer's phone in about a second.</p>
+  </div>
+</div>
+
+<script src="logo.js"></script>
+<script src="wl.js"></script>
+<script>
+  document.getElementById('logo').innerHTML = WL.logo('#D9FA71', 28);
+  const tick = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#D9FA71" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7"/></svg>';
+  const btns = document.getElementById('btns'), msg = document.getElementById('msg');
+  btns.innerHTML = Object.entries(WL.STATUS).map(([k, s]) =>
+    `<button class="opt" data-s="${k}" style="background:${s.color}"><div><b>${s.label}</b><span>${s.hint}</span></div><div class="check">${tick}</div></button>`).join('');
+
+  let cur = null, sending = false, msgTimer;
+  function show(p) {
+    cur = p;
+    const s = p ? WL.STATUS[p.s] : null;
+    document.getElementById('nowDot').style.background = s ? s.color : '#6B7476';
+    document.getElementById('nowLabel').textContent = s ? s.label : 'Not set yet';
+    document.getElementById('nowTime').textContent = p ? `Updated ${WL.ago(p.t)} · ${WL.clock(p.t)}` : `Customers see "${WL.STATUS[WL.DEFAULT].label}" until you tap`;
+    document.querySelectorAll('.opt').forEach(b => b.classList.toggle('sel', !!p && b.dataset.s === p.s));
+  }
+  function say(text, err) {
+    msg.textContent = text; msg.classList.toggle('err', !!err);
+    clearTimeout(msgTimer); msgTimer = setTimeout(() => { msg.textContent = ''; }, 4000);
+  }
+
+  const watcher = WL.watch(p => show(p), on => {
+    const c = document.getElementById('conn');
+    c.classList.toggle('on', on); c.querySelector('span').textContent = on ? 'Live' : 'Reconnecting';
+  });
+
+  btns.addEventListener('click', async e => {
+    const b = e.target.closest('.opt'); if (!b || sending) return;
+    const s = b.dataset.s;
+    sending = true; b.classList.add('busy'); btns.classList.add('dim');
+    try {
+      const p = await WL.publish(s);
+      watcher.push(p); show(p);
+      if (navigator.vibrate) navigator.vibrate(30);
+      say(`Sent. Customers now see ${WL.STATUS[s].label}.`);
+    } catch (err) {
+      say('Not sent. Check the internet and tap again.', true);
+    } finally {
+      sending = false; b.classList.remove('busy'); btns.classList.remove('dim');
+    }
+  });
+  setInterval(() => cur && show(cur), 30000);
+</script>
+</body>
+</html>

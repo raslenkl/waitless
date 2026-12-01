@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WaitLess · Know before you go</title>
+<meta name="description" content="Live seat status for cafés in El Menzah 6.">
+<meta name="theme-color" content="#152022">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="WaitLess">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root { --ch:#152022; --ch2:#26363A; --lime:#D9FA71; --cream:#F6F3EA; --paper:#FFFDF8; --line:#E6E0D1; --muted:#6B7476;
+          --ok:#6AC99C; --mid:#F4C968; --no:#F16D68; }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  html { background:var(--ch); }
+  body { font-family:Inter, -apple-system, system-ui, sans-serif; background:var(--cream); color:var(--ch);
+         min-height:100dvh; -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:520px; margin:0 auto; }
+
+  header { background:var(--ch); color:var(--cream); padding:calc(env(safe-area-inset-top) + 14px) 20px 26px;
+           border-radius:0 0 28px 28px; }
+  .bar { display:flex; align-items:center; gap:10px; }
+  .brand { font-weight:800; font-size:21px; letter-spacing:-.01em; }
+  .area { margin-left:auto; display:flex; align-items:center; gap:6px; font-size:13px; font-weight:600;
+          background:var(--ch2); padding:7px 12px; border-radius:999px; }
+  .area svg { flex:none; }
+  h1 { font-size:34px; line-height:1.05; font-weight:900; letter-spacing:-.025em; margin-top:22px; }
+  h1 span { color:var(--lime); }
+  .sub { margin-top:8px; font-size:15px; color:#B9C2C0; line-height:1.4; }
+
+  .mapcard { margin:18px 16px 0; background:var(--paper); border:1px solid var(--line); border-radius:22px; overflow:hidden; }
+  .mapcard svg { display:block; width:100%; height:auto; }
+  .pin { cursor:pointer; }
+  .pulse { transform-origin:center; transform-box:fill-box; animation:pulse 1.8s ease-out infinite; }
+  @keyframes pulse { from { transform:scale(.6); opacity:.7; } to { transform:scale(2.4); opacity:0; } }
+  .maplegend { display:flex; gap:14px; padding:10px 14px 12px; font-size:12.5px; font-weight:600; color:var(--muted); border-top:1px solid var(--line); }
+  .maplegend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; vertical-align:-1px; }
+  .maplegend .you i { background:var(--ch); box-shadow:0 0 0 3px var(--lime); width:8px; height:8px; }
+
+  .chips { display:flex; gap:8px; padding:16px 16px 4px; overflow-x:auto; scrollbar-width:none; }
+  .chips::-webkit-scrollbar { display:none; }
+  .chip { flex:none; border:1.5px solid var(--line); background:var(--paper); color:var(--ch); font:600 14px Inter, sans-serif;
+          padding:9px 14px; border-radius:999px; display:flex; align-items:center; gap:7px; cursor:pointer; }
+  .chip i { width:9px; height:9px; border-radius:50%; }
+  .chip b { font-weight:700; color:var(--muted); }
+  .chip.on { background:var(--ch); color:var(--cream); border-color:var(--ch); }
+  .chip.on b { color:var(--lime); }
+
+  .list { padding:10px 16px 8px; display:grid; gap:10px; }
+  .card { background:var(--paper); border:1px solid var(--line); border-radius:20px; padding:16px; display:grid;
+          grid-template-columns:1fr auto; gap:4px 12px; align-items:center; transition:box-shadow .3s, transform .3s; }
+  .card.live { border:2px solid var(--ch); box-shadow:0 6px 0 -1px var(--lime); }
+  .card.flash { animation:flash 1.2s ease; }
+  @keyframes flash { 0% { transform:scale(1); } 20% { transform:scale(1.025); box-shadow:0 0 0 8px rgba(217,250,113,.9); } 100% { transform:scale(1); } }
+  .name { font-weight:800; font-size:17px; letter-spacing:-.01em; display:flex; align-items:center; gap:8px; }
+  .tag { font-size:10.5px; font-weight:800; letter-spacing:.08em; background:var(--lime); color:var(--ch); padding:3px 7px; border-radius:6px; display:flex; align-items:center; gap:5px; }
+  .tag i { width:6px; height:6px; border-radius:50%; background:var(--ch); animation:blink 1.2s infinite; }
+  @keyframes blink { 50% { opacity:.2; } }
+  .meta { font-size:13.5px; color:var(--muted); grid-column:1; }
+  .upd { font-size:12.5px; color:var(--muted); grid-column:1 / -1; display:flex; align-items:center; gap:6px; margin-top:6px;
+         padding-top:10px; border-top:1px dashed var(--line); }
+  .upd.stale { color:#B4572F; }
+  .pill { grid-row:1 / span 2; grid-column:2; font-weight:800; font-size:14px; padding:9px 13px; border-radius:999px;
+          display:flex; align-items:center; gap:7px; color:var(--ch); }
+  .pill i { width:9px; height:9px; border-radius:50%; background:var(--ch); opacity:.85; }
+  .empty { text-align:center; color:var(--muted); font-size:14px; padding:18px; }
+
+  .how { margin:14px 16px 0; background:var(--ch); color:var(--cream); border-radius:22px; padding:18px; }
+  .how h2 { font-size:15px; font-weight:800; margin-bottom:12px; }
+  .how ul { list-style:none; display:grid; gap:10px; }
+  .how li { display:flex; align-items:center; gap:10px; font-size:14px; color:#D5DBD9; }
+  .how li b { color:var(--cream); min-width:74px; }
+  .how li i { width:12px; height:12px; border-radius:50%; flex:none; }
+  .how p { margin-top:12px; font-size:12.5px; color:#9AA5A3; line-height:1.45; }
+  footer { text-align:center; font-size:12px; color:var(--muted); padding:18px 20px calc(env(safe-area-inset-bottom) + 24px); line-height:1.5; }
+  footer b { color:var(--ch); }
+
+  .toast { position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 18px); transform:translate(-50%, 140%);
+           background:var(--ch); color:var(--cream); padding:12px 16px; border-radius:16px; font-size:14px; font-weight:600;
+           display:flex; align-items:center; gap:10px; box-shadow:0 12px 30px rgba(21,32,34,.3); transition:transform .35s cubic-bezier(.2,.9,.3,1.2);
+           width:max-content; max-width:calc(100% - 32px); z-index:9; }
+  .toast.show { transform:translate(-50%, 0); }
+  .toast i { width:10px; height:10px; border-radius:50%; flex:none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="bar">
+      <span id="logo"></span><span class="brand">WaitLess</span>
+      <span class="area"><svg width="12" height="14" viewBox="0 0 12 14"><path d="M6 0a6 6 0 0 0-6 6c0 4.2 6 8 6 8s6-3.8 6-8a6 6 0 0 0-6-6Zm0 8.2A2.2 2.2 0 1 1 6 3.8a2.2 2.2 0 0 1 0 4.4Z" fill="#D9FA71"/></svg>El Menzah 6</span>
+    </div>
+    <h1>Know before<br>you <span>go.</span></h1>
+    <p class="sub">Seat status set by café staff, live.</p>
+  </header>
+
+  <div class="mapcard">
+    <svg viewBox="0 0 360 190" id="map" role="img" aria-label="Map of cafés in El Menzah 6">
+      <rect width="360" height="190" fill="#EFEADD"/>
+      <path d="M232 0h128v70c-30 10-70 4-100-12C244 48 236 26 232 0Z" fill="#DCE8C9"/>
+      <circle cx="60" cy="160" r="34" fill="#DCE8C9"/>
+      <g stroke="#FFFDF8" stroke-linecap="round" fill="none">
+        <path d="M-10 118C80 104 170 98 370 76" stroke-width="13"/>
+        <path d="M150 -10C140 60 132 130 126 200" stroke-width="11"/>
+        <path d="M-10 40L370 150" stroke-width="7"/>
+        <path d="M260 -10L292 200" stroke-width="7"/>
+        <path d="M30 -10L58 200" stroke-width="5"/>
+        <path d="M-10 182L370 168" stroke-width="5"/>
+        <path d="M196 -10L214 200" stroke-width="4"/>
+      </g>
+      <text x="268" y="98" font-size="8.5" font-weight="700" fill="#A59E8A" transform="rotate(-4 268 98)" font-family="Inter">AV. AHMED TLILI</text>
+      <text x="66" y="40" font-size="8" font-weight="700" fill="#A59E8A" transform="rotate(16 66 40)" font-family="Inter">RUE TAHAR MEMMI</text>
+      <g id="pins"></g>
+      <g transform="translate(176 140)">
+        <circle r="12" fill="#D9FA71" opacity=".55"/><circle r="6" fill="#152022" stroke="#D9FA71" stroke-width="2.5"/>
+      </g>
+    </svg>
+    <div class="maplegend"><span><i style="background:var(--ok)"></i>Available</span><span><i style="background:var(--mid)"></i>Limited</span><span><i style="background:var(--no)"></i>Full</span><span class="you" style="margin-left:auto"><i></i>You</span></div>
+  </div>
+
+  <div class="chips" id="chips"></div>
+  <div class="list" id="list"></div>
+
+  <section class="how">
+    <h2>How to read it</h2>
+    <ul>
+      <li><i style="background:var(--ok)"></i><b>Available</b>Seats free, walk in.</li>
+      <li><i style="background:var(--mid)"></i><b>Limited</b>A few seats left, go soon.</li>
+      <li><i style="background:var(--no)"></i><b>Full</b>No seats now, pick another spot.</li>
+    </ul>
+    <p>Each café's staff choose its status by hand. Check the update time: the newer it is, the more you can trust it. Status is reported by the venue, not a guarantee.</p>
+  </section>
+
+  <footer><b>WaitLess</b> · pilot in El Menzah 6, Tunis<br>Café Demo updates live. Other venues show sample data.</footer>
+</div>
+<div class="toast" id="toast"><i></i><span></span></div>
+
+<script src="logo.js"></script>
+<script src="wl.js"></script>
+<script>
+  document.getElementById('logo').innerHTML = WL.logo('#D9FA71', 30);
+  const MIN = 60000, now = Date.now();
+  const venues = [
+    { id:'demo', name:'Café Demo', meta:'El Menzah 6 · Coffee & brunch', dist:'200 m', live:true, s:null, t:null, x:176, y:104 },
+    { id:'nour', name:'Café Nour', meta:'El Menzah 6 · Coffee', dist:'350 m', s:'limited', t:now - 4*MIN, x:120, y:72 },
+    { id:'olive', name:'Olive & Bean', meta:'El Menzah 6 · Specialty coffee', dist:'450 m', s:'full', t:now - 7*MIN, x:250, y:120 },
+    { id:'terr', name:'La Terrasse Bleue', meta:'El Menzah 6 · Brunch', dist:'600 m', s:'available', t:now - 2*MIN, x:300, y:44 },
+    { id:'mokka', name:'Mokka Corner', meta:'El Menzah 5 · Coffee & juice', dist:'900 m', s:'available', t:now - 11*MIN, x:72, y:110 },
+    { id:'pizza', name:'Forno 6', meta:'El Menzah 6 · Pizza', dist:'1.1 km', s:'full', t:now - 46*MIN, x:226, y:30 },
+  ];
+  const demo = venues[0];
+  let filter = 'all';
+
+  function statusOf(v) { return v.s || WL.DEFAULT; }
+
+  function drawPins() {
+    document.getElementById('pins').innerHTML = venues.slice().reverse().map(v => {
+      const c = WL.STATUS[statusOf(v)].color, r = v.live ? 11 : 8;
+      return `<g class="pin" data-id="${v.id}" transform="translate(${v.x} ${v.y})">
+        ${v.live ? `<circle class="pulse" r="${r}" fill="${c}"/>` : ''}
+        <circle r="${r}" fill="${c}" stroke="#152022" stroke-width="${v.live ? 3 : 2}"/>
+        ${v.live ? `<g transform="translate(0 -24)"><rect x="-34" y="-11" width="68" height="19" rx="9.5" fill="#152022"/><text y="2.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="#D9FA71" font-family="Inter">Café Demo</text></g>` : ''}
+      </g>`;
+    }).join('');
+    document.querySelectorAll('.pin').forEach(p => p.addEventListener('click', () => {
+      const el = document.getElementById('v-' + p.dataset.id);
+      if (!el) { filter = 'all'; render(); }
+      document.getElementById('v-' + p.dataset.id).scrollIntoView({ behavior:'smooth', block:'center' });
+    }));
+  }
+
+  function drawChips() {
+    const count = s => venues.filter(v => statusOf(v) === s).length;
+    const opts = [['all', 'All', venues.length, null], ...Object.entries(WL.STATUS).map(([k, o]) => [k, o.label, count(k), o.color])];
+    document.getElementById('chips').innerHTML = opts.map(([k, label, n, c]) =>
+      `<button class="chip ${filter === k ? 'on' : ''}" data-f="${k}">${c ? `<i style="background:${c}"></i>` : ''}${label} <b>${n}</b></button>`).join('');
+    document.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { filter = b.dataset.f; render(); }));
+  }
+
+  function drawList() {
+    const shown = venues.filter(v => filter === 'all' || statusOf(v) === filter);
+    document.getElementById('list').innerHTML = shown.length ? shown.map(v => {
+      const st = WL.STATUS[statusOf(v)];
+      const stale = v.t && Date.now() - v.t > 30 * MIN;
+      return `<article class="card ${v.live ? 'live' : ''}" id="v-${v.id}">
+        <div class="name">${v.name}${v.live ? '<span class="tag"><i></i>LIVE</span>' : ''}</div>
+        <div class="pill" style="background:${st.color}"><i></i>${st.label}</div>
+        <div class="meta">${v.meta} · <span style="white-space:nowrap">${v.dist}</span></div>
+        <div class="upd ${stale ? 'stale' : ''}"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8l2.5 1.6" stroke-linecap="round"/></svg>
+          ${v.t ? `Updated ${WL.ago(v.t)} · ${WL.clock(v.t)}` : 'Waiting for the café to update'}${stale ? ' · may be out of date' : ''}</div>
+      </article>`;
+    }).join('') : `<div class="empty">No cafés are ${WL.STATUS[filter].label.toLowerCase()} right now.</div>`;
+  }
+
+  function render() { drawPins(); drawChips(); drawList(); }
+
+  let toastTimer;
+  function toast(s) {
+    const t = document.getElementById('toast'), st = WL.STATUS[s];
+    t.querySelector('i').style.background = st.color;
+    t.querySelector('span').textContent = `Café Demo is now ${st.label}`;
+    t.classList.add('show'); clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+  }
+
+  let first = true;
+  WL.watch(p => {
+    const changed = p && demo.s && p.s !== demo.s;
+    if (p) { demo.s = p.s; demo.t = p.t; }
+    render();
+    if (changed && !first) {
+      toast(p.s);
+      const el = document.getElementById('v-demo');
+      if (el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+    }
+    first = false;
+  });
+  setInterval(drawList, 30000);
+  render();
+</script>
+</body>
+</html>
