@@ -37,19 +37,25 @@ function wlParse(msg) {
   return null;
 }
 
-/* Latest status, or null if nothing was set in the last 12 hours. */
-WL.fetchLatest = async function () {
+/* Every status set in the last 12 hours, oldest first. */
+WL.fetchAll = async function () {
   const r = await fetch(`${WL.RELAY}${WL.CHANNEL}/json?poll=1&since=all&_=${Date.now()}`, { cache: 'no-store' });
   if (!r.ok) throw new Error('relay ' + r.status);
-  const lines = (await r.text()).split('\n').filter(Boolean);
-  let best = null;
-  for (const line of lines) {
+  const out = [];
+  for (const line of (await r.text()).split('\n')) {
+    if (!line) continue;
     let m; try { m = JSON.parse(line); } catch (e) { continue; }
     if (m.event !== 'message') continue;
     const p = wlParse(m);
-    if (p && (!best || p.t >= best.t)) best = p;
+    if (p) out.push(p);
   }
-  return best;
+  return out.sort((a, b) => a.t - b.t);
+};
+
+/* Latest status, or null if nothing was set in the last 12 hours. */
+WL.fetchLatest = async function () {
+  const all = await WL.fetchAll();
+  return all.length ? all[all.length - 1] : null;
 };
 
 WL.publish = async function (s) {

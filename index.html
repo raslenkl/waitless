@@ -8,6 +8,8 @@
 <meta name="theme-color" content="#152022">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="WaitLess">
+<meta property="og:title" content="WaitLess · Know before you go">
+<meta property="og:description" content="See which cafés in El Menzah 6 have free seats right now.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,9 +22,11 @@
   html { background:var(--ch); }
   body { font-family:Inter, -apple-system, system-ui, sans-serif; background:var(--cream); color:var(--ch);
          min-height:100dvh; -webkit-font-smoothing:antialiased; }
-  .wrap { max-width:520px; margin:0 auto; }
+  body.lock { overflow:hidden; }
+  button { font-family:inherit; }
+  .wrap { max-width:520px; margin:0 auto; background:var(--cream); min-height:100dvh; }
 
-  header { background:var(--ch); color:var(--cream); padding:calc(env(safe-area-inset-top) + 14px) 20px 26px;
+  header { background:var(--ch); color:var(--cream); padding:calc(env(safe-area-inset-top) + 14px) 20px 22px;
            border-radius:0 0 28px 28px; }
   .bar { display:flex; align-items:center; gap:10px; }
   .brand { font-weight:800; font-size:21px; letter-spacing:-.01em; }
@@ -33,9 +37,25 @@
   h1 span { color:var(--lime); }
   .sub { margin-top:8px; font-size:15px; color:#B9C2C0; line-height:1.4; }
 
+  .search { margin-top:18px; position:relative; }
+  .search svg { position:absolute; left:15px; top:50%; transform:translateY(-50%); pointer-events:none; }
+  .search input { width:100%; font:500 16px Inter, sans-serif; color:var(--cream); background:var(--ch2); border:1.5px solid transparent;
+                  border-radius:16px; padding:14px 44px 14px 44px; outline:none; -webkit-appearance:none; appearance:none; }
+  .search input::placeholder { color:#8E9A98; }
+  .search input:focus { border-color:var(--lime); }
+  .search .clear { position:absolute; right:8px; top:50%; transform:translateY(-50%); width:32px; height:32px; border:0; border-radius:50%;
+                   background:#3A4B4F; color:var(--cream); font-size:18px; line-height:1; cursor:pointer; display:none; }
+  .search.has .clear { display:block; }
+  .quick { display:flex; gap:8px; margin:10px -20px 0; padding:0 20px; overflow-x:auto; scrollbar-width:none; }
+  .quick::-webkit-scrollbar { display:none; }
+  .quick button { flex:none; border:0; background:transparent; color:#B9C2C0; font:600 13px Inter, sans-serif; padding:6px 11px; border-radius:999px;
+                  border:1px solid #3A4B4F; cursor:pointer; }
+  .quick button.on { background:var(--lime); color:var(--ch); border-color:var(--lime); }
+
   .mapcard { margin:18px 16px 0; background:var(--paper); border:1px solid var(--line); border-radius:22px; overflow:hidden; }
   .mapcard svg { display:block; width:100%; height:auto; }
-  .pin { cursor:pointer; }
+  .pin { cursor:pointer; transition:opacity .25s; }
+  .pin.dim { opacity:.18; }
   .pulse { transform-origin:center; transform-box:fill-box; animation:pulse 1.8s ease-out infinite; }
   @keyframes pulse { from { transform:scale(.6); opacity:.7; } to { transform:scale(2.4); opacity:0; } }
   .maplegend { display:flex; gap:14px; padding:10px 14px 12px; font-size:12.5px; font-weight:600; color:var(--muted); border-top:1px solid var(--line); }
@@ -52,8 +72,9 @@
   .chip.on b { color:var(--lime); }
 
   .list { padding:10px 16px 8px; display:grid; gap:10px; }
-  .card { background:var(--paper); border:1px solid var(--line); border-radius:20px; padding:16px; display:grid;
-          grid-template-columns:1fr auto; gap:4px 12px; align-items:center; transition:box-shadow .3s, transform .3s; }
+  .card { background:var(--paper); border:1px solid var(--line); border-radius:20px; padding:16px; display:grid; cursor:pointer;
+          grid-template-columns:1fr auto; gap:4px 12px; align-items:center; transition:box-shadow .3s, transform .15s; }
+  .card:active { transform:scale(.985); }
   .card.live { border:2px solid var(--ch); box-shadow:0 6px 0 -1px var(--lime); }
   .card.flash { animation:flash 1.2s ease; }
   @keyframes flash { 0% { transform:scale(1); } 20% { transform:scale(1.025); box-shadow:0 0 0 8px rgba(217,250,113,.9); } 100% { transform:scale(1); } }
@@ -64,11 +85,13 @@
   .meta { font-size:13.5px; color:var(--muted); grid-column:1; }
   .upd { font-size:12.5px; color:var(--muted); grid-column:1 / -1; display:flex; align-items:center; gap:6px; margin-top:6px;
          padding-top:10px; border-top:1px dashed var(--line); }
+  .upd .go { margin-left:auto; font-weight:700; color:var(--ch); display:flex; align-items:center; gap:4px; }
   .upd.stale { color:#B4572F; }
   .pill { grid-row:1 / span 2; grid-column:2; font-weight:800; font-size:14px; padding:9px 13px; border-radius:999px;
           display:flex; align-items:center; gap:7px; color:var(--ch); }
   .pill i { width:9px; height:9px; border-radius:50%; background:var(--ch); opacity:.85; }
-  .empty { text-align:center; color:var(--muted); font-size:14px; padding:18px; }
+  .empty { text-align:center; color:var(--muted); font-size:14px; padding:22px 18px; background:var(--paper); border:1px dashed var(--line); border-radius:20px; }
+  .empty b { color:var(--ch); display:block; font-size:15px; margin-bottom:4px; }
 
   .how { margin:14px 16px 0; background:var(--ch); color:var(--cream); border-radius:22px; padding:18px; }
   .how h2 { font-size:15px; font-weight:800; margin-bottom:12px; }
@@ -80,10 +103,43 @@
   footer { text-align:center; font-size:12px; color:var(--muted); padding:18px 20px calc(env(safe-area-inset-bottom) + 24px); line-height:1.5; }
   footer b { color:var(--ch); }
 
-  .toast { position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 18px); transform:translate(-50%, 140%);
+  /* detail sheet */
+  .scrim { position:fixed; inset:0; background:rgba(21,32,34,.45); opacity:0; pointer-events:none; transition:opacity .3s; z-index:20; }
+  .scrim.show { opacity:1; pointer-events:auto; }
+  .sheet { position:fixed; left:50%; bottom:0; width:100%; max-width:520px; transform:translate(-50%, 105%); z-index:21;
+           background:var(--paper); border-radius:26px 26px 0 0; padding:10px 20px calc(env(safe-area-inset-bottom) + 20px);
+           transition:transform .38s cubic-bezier(.2,.9,.25,1); box-shadow:0 -10px 40px rgba(21,32,34,.25); max-height:88dvh; overflow-y:auto; }
+  .sheet.show { transform:translate(-50%, 0); }
+  .grab { width:42px; height:5px; border-radius:3px; background:var(--line); margin:0 auto 14px; }
+  .sh-top { display:flex; align-items:flex-start; gap:10px; }
+  .sh-top h3 { font-size:24px; font-weight:900; letter-spacing:-.02em; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .sh-top p { font-size:14px; color:var(--muted); margin-top:3px; }
+  .x { margin-left:auto; flex:none; width:36px; height:36px; border-radius:50%; border:0; background:#EFEADD; color:var(--ch); font-size:20px; cursor:pointer; }
+  .big { margin-top:16px; border-radius:20px; padding:16px 18px; display:flex; align-items:center; gap:14px; transition:background .3s; }
+  .big .ring { width:50px; height:50px; border-radius:50%; background:var(--ch); display:grid; place-items:center; flex:none; }
+  .big .ring i { width:16px; height:16px; border-radius:50%; }
+  .big b { display:block; font-size:26px; font-weight:900; letter-spacing:-.015em; }
+  .big span { display:block; font-size:14px; font-weight:600; opacity:.8; }
+  .big.flash { animation:flash 1.2s ease; }
+  .rows { margin-top:14px; display:grid; gap:2px; }
+  .row { display:flex; align-items:center; gap:12px; padding:11px 2px; border-bottom:1px solid var(--line); font-size:14.5px; }
+  .row:last-child { border-bottom:0; }
+  .row svg { flex:none; color:var(--muted); }
+  .row .k { color:var(--muted); }
+  .row .open { font-weight:700; color:#2E8B62; } .row .closed { font-weight:700; color:#B4572F; }
+  .tags { display:flex; gap:6px; flex-wrap:wrap; }
+  .tags span { font-size:12.5px; font-weight:600; background:#EFEADD; padding:5px 10px; border-radius:999px; }
+  .acts { display:grid; grid-template-columns:1fr auto; gap:10px; margin-top:16px; }
+  .acts a, .acts button { display:flex; align-items:center; justify-content:center; gap:8px; border:0; border-radius:16px; padding:15px 18px;
+                          font:700 16px Inter, sans-serif; text-decoration:none; cursor:pointer; }
+  .acts .dir { background:var(--ch); color:var(--lime); }
+  .acts .share { background:#EFEADD; color:var(--ch); }
+  .note { margin-top:12px; font-size:12px; color:var(--muted); text-align:center; }
+
+  .toast { position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 18px); transform:translate(-50%, 160%);
            background:var(--ch); color:var(--cream); padding:12px 16px; border-radius:16px; font-size:14px; font-weight:600;
            display:flex; align-items:center; gap:10px; box-shadow:0 12px 30px rgba(21,32,34,.3); transition:transform .35s cubic-bezier(.2,.9,.3,1.2);
-           width:max-content; max-width:calc(100% - 32px); z-index:9; }
+           width:max-content; max-width:calc(100% - 32px); z-index:30; }
   .toast.show { transform:translate(-50%, 0); }
   .toast i { width:10px; height:10px; border-radius:50%; flex:none; }
 </style>
@@ -97,6 +153,12 @@
     </div>
     <h1>Know before<br>you <span>go.</span></h1>
     <p class="sub">Seat status set by café staff, live.</p>
+    <div class="search" id="searchBox">
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="#8E9A98" stroke-width="2.2" stroke-linecap="round"><circle cx="8.5" cy="8.5" r="6.5"/><path d="m13.5 13.5 5 5"/></svg>
+      <input id="q" type="search" placeholder="Search coffee, brunch, pizza…" autocomplete="off" enterkeyhint="search" aria-label="Search cafés">
+      <button class="clear" id="clear" aria-label="Clear search">×</button>
+    </div>
+    <div class="quick" id="quick"></div>
   </header>
 
   <div class="mapcard">
@@ -138,6 +200,9 @@
 
   <footer><b>WaitLess</b> · pilot in El Menzah 6, Tunis<br>Café Demo updates live. Other venues show sample data.</footer>
 </div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shName"></div>
 <div class="toast" id="toast"><i></i><span></span></div>
 
 <script src="logo.js"></script>
@@ -146,82 +211,176 @@
   document.getElementById('logo').innerHTML = WL.logo('#D9FA71', 30);
   const MIN = 60000, now = Date.now();
   const venues = [
-    { id:'demo', name:'Café Demo', meta:'El Menzah 6 · Coffee & brunch', dist:'200 m', live:true, s:null, t:null, x:176, y:104 },
-    { id:'nour', name:'Café Nour', meta:'El Menzah 6 · Coffee', dist:'350 m', s:'limited', t:now - 4*MIN, x:120, y:72 },
-    { id:'olive', name:'Olive & Bean', meta:'El Menzah 6 · Specialty coffee', dist:'450 m', s:'full', t:now - 7*MIN, x:250, y:120 },
-    { id:'terr', name:'La Terrasse Bleue', meta:'El Menzah 6 · Brunch', dist:'600 m', s:'available', t:now - 2*MIN, x:300, y:44 },
-    { id:'mokka', name:'Mokka Corner', meta:'El Menzah 5 · Coffee & juice', dist:'900 m', s:'available', t:now - 11*MIN, x:72, y:110 },
-    { id:'pizza', name:'Forno 6', meta:'El Menzah 6 · Pizza', dist:'1.1 km', s:'full', t:now - 46*MIN, x:226, y:30 },
+    { id:'demo',  name:'Café Demo',         street:'Rue Tahar Memmi', area:'El Menzah 6', tags:['Coffee','Brunch','Wi-Fi'],             hours:[7, 23.5], dist:200,  live:true, s:null, t:null, x:176, y:104 },
+    { id:'nour',  name:'Café Nour',         street:'Av. Ahmed Tlili', area:'El Menzah 6', tags:['Coffee','Tea','Terrace'],             hours:[6.5, 23], dist:350,  s:'limited',   t:now - 4*MIN,  x:120, y:72 },
+    { id:'olive', name:'Olive & Bean',      street:'Av. Ahmed Tlili', area:'El Menzah 6', tags:['Specialty coffee','Pastries','Wi-Fi'], hours:[8, 22],   dist:450,  s:'full',      t:now - 7*MIN,  x:250, y:120 },
+    { id:'terr',  name:'La Terrasse Bleue', street:'El Menzah 6',     area:'El Menzah 6', tags:['Brunch','Terrace','Juice'],           hours:[8, 23],   dist:600,  s:'available', t:now - 2*MIN,  x:300, y:44 },
+    { id:'mokka', name:'Mokka Corner',      street:'El Menzah 5',     area:'El Menzah 5', tags:['Coffee','Juice','Crêpes'],            hours:[7, 24],   dist:900,  s:'available', t:now - 11*MIN, x:72,  y:110 },
+    { id:'pizza', name:'Forno 6',           street:'El Menzah 6',     area:'El Menzah 6', tags:['Pizza','Pasta','Family'],             hours:[12, 23.5],dist:1100, s:'full',      t:now - 46*MIN, x:226, y:30 },
   ];
-  const demo = venues[0];
-  let filter = 'all';
+  const byId = Object.fromEntries(venues.map(v => [v.id, v]));
+  const demo = byId.demo;
+  const QUICK = ['Coffee', 'Brunch', 'Pizza', 'Wi-Fi', 'Terrace'];
+  let filter = 'all', query = '', openId = null;
 
-  function statusOf(v) { return v.s || WL.DEFAULT; }
+  const statusOf = v => v.s || WL.DEFAULT;
+  const fold = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const matches = v => !query || fold([v.name, v.street, v.area, ...v.tags].join(' ')).includes(fold(query.trim()));
+  const distTxt = d => d < 1000 ? d + ' m' : (d / 1000).toFixed(1) + ' km';
+  const walk = d => Math.max(1, Math.round(d / 80)) + ' min walk';
+  const hh = h => String(Math.floor(h) % 24).padStart(2, '0') + ':' + (h % 1 ? '30' : '00');
+  function openState(v) {
+    const d = new Date(), h = d.getHours() + d.getMinutes() / 60;
+    const open = h >= v.hours[0] && h < v.hours[1];
+    return { open, text: `${hh(v.hours[0])}–${hh(v.hours[1])}` };
+  }
+  const ago = v => v.t ? `Updated ${WL.ago(v.t)} · ${WL.clock(v.t)}` : 'Waiting for the café to update';
+  const stale = v => v.t && Date.now() - v.t > 30 * MIN;
+  const ic = {
+    clock: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8l2.5 1.6" stroke-linecap="round"/></svg>',
+    pin:   '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 18s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10Z"/><circle cx="10" cy="8" r="2.2"/></svg>',
+    time:  '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="7.5"/><path d="M10 6v4l2.8 1.8" stroke-linecap="round"/></svg>',
+    tag:   '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5V4a1 1 0 0 1 1-1h6.5L17 9.5 10.5 16 3 10.5Z" stroke-linejoin="round"/><circle cx="7" cy="7" r="1.2" fill="currentColor"/></svg>',
+    sync:  '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 8.5A6.5 6.5 0 0 0 4.6 5.6M3.5 11.5a6.5 6.5 0 0 0 11.9 2.9"/><path d="M4 2.5v3.5h3.5M16 17.5V14h-3.5"/></svg>',
+    go:    '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 17 3l-7 14-1.5-5.5L3 10Z"/></svg>',
+    share: '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13V3M6 6.5 10 2.5l4 4M4 11v5a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-5"/></svg>',
+  };
 
+  function drawQuick() {
+    document.getElementById('quick').innerHTML = QUICK.map(t => `<button class="${fold(query) === fold(t) ? 'on' : ''}" data-q="${t}">${t}</button>`).join('');
+  }
   function drawPins() {
     document.getElementById('pins').innerHTML = venues.slice().reverse().map(v => {
       const c = WL.STATUS[statusOf(v)].color, r = v.live ? 11 : 8;
-      return `<g class="pin" data-id="${v.id}" transform="translate(${v.x} ${v.y})">
+      const dim = !matches(v) || (filter !== 'all' && statusOf(v) !== filter);
+      return `<g class="pin ${dim ? 'dim' : ''}" data-id="${v.id}" transform="translate(${v.x} ${v.y})">
+        <circle r="18" fill="transparent"/>
         ${v.live ? `<circle class="pulse" r="${r}" fill="${c}"/>` : ''}
         <circle r="${r}" fill="${c}" stroke="#152022" stroke-width="${v.live ? 3 : 2}"/>
         ${v.live ? `<g transform="translate(0 -24)"><rect x="-34" y="-11" width="68" height="19" rx="9.5" fill="#152022"/><text y="2.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="#D9FA71" font-family="Inter">Café Demo</text></g>` : ''}
       </g>`;
     }).join('');
-    document.querySelectorAll('.pin').forEach(p => p.addEventListener('click', () => {
-      const el = document.getElementById('v-' + p.dataset.id);
-      if (!el) { filter = 'all'; render(); }
-      document.getElementById('v-' + p.dataset.id).scrollIntoView({ behavior:'smooth', block:'center' });
-    }));
   }
-
   function drawChips() {
-    const count = s => venues.filter(v => statusOf(v) === s).length;
-    const opts = [['all', 'All', venues.length, null], ...Object.entries(WL.STATUS).map(([k, o]) => [k, o.label, count(k), o.color])];
+    const pool = venues.filter(matches);
+    const count = s => pool.filter(v => statusOf(v) === s).length;
+    const opts = [['all', 'All', pool.length, null], ...Object.entries(WL.STATUS).map(([k, o]) => [k, o.label, count(k), o.color])];
     document.getElementById('chips').innerHTML = opts.map(([k, label, n, c]) =>
       `<button class="chip ${filter === k ? 'on' : ''}" data-f="${k}">${c ? `<i style="background:${c}"></i>` : ''}${label} <b>${n}</b></button>`).join('');
-    document.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { filter = b.dataset.f; render(); }));
   }
-
   function drawList() {
-    const shown = venues.filter(v => filter === 'all' || statusOf(v) === filter);
-    document.getElementById('list').innerHTML = shown.length ? shown.map(v => {
+    const shown = venues.filter(v => matches(v) && (filter === 'all' || statusOf(v) === filter));
+    let empty = '';
+    if (!shown.length) {
+      empty = query ? `<div class="empty"><b>No café matches “${query.replace(/</g, '&lt;')}”</b>Try coffee, brunch or pizza.</div>`
+                    : `<div class="empty"><b>No café is ${WL.STATUS[filter].label.toLowerCase()} right now</b>Check another colour or come back in a few minutes.</div>`;
+    }
+    document.getElementById('list').innerHTML = shown.map(v => {
       const st = WL.STATUS[statusOf(v)];
-      const stale = v.t && Date.now() - v.t > 30 * MIN;
-      return `<article class="card ${v.live ? 'live' : ''}" id="v-${v.id}">
+      return `<div class="card ${v.live ? 'live' : ''}" id="v-${v.id}" data-id="${v.id}" role="button" tabindex="0" aria-label="${v.name}, ${st.label}">
         <div class="name">${v.name}${v.live ? '<span class="tag"><i></i>LIVE</span>' : ''}</div>
         <div class="pill" style="background:${st.color}"><i></i>${st.label}</div>
-        <div class="meta">${v.meta} · <span style="white-space:nowrap">${v.dist}</span></div>
-        <div class="upd ${stale ? 'stale' : ''}"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8l2.5 1.6" stroke-linecap="round"/></svg>
-          ${v.t ? `Updated ${WL.ago(v.t)} · ${WL.clock(v.t)}` : 'Waiting for the café to update'}${stale ? ' · may be out of date' : ''}</div>
-      </article>`;
-    }).join('') : `<div class="empty">No cafés are ${WL.STATUS[filter].label.toLowerCase()} right now.</div>`;
+        <div class="meta">${v.tags.slice(0, 2).join(' & ')} · <span style="white-space:nowrap">${distTxt(v.dist)}</span></div>
+        <div class="upd ${stale(v) ? 'stale' : ''}">${ic.clock}${ago(v)}${stale(v) ? ' · may be old' : ''}<span class="go">Details ›</span></div>
+      </div>`;
+    }).join('') + empty;
+  }
+  function render() { drawQuick(); drawPins(); drawChips(); drawList(); if (openId) drawSheet(); }
+
+  /* detail sheet */
+  const sheet = document.getElementById('sheet'), scrim = document.getElementById('scrim');
+  function drawSheet(flash) {
+    const v = byId[openId]; if (!v) return;
+    const st = WL.STATUS[statusOf(v)], o = openState(v);
+    const dest = encodeURIComponent(`${v.street === v.area ? '' : v.street + ', '}${v.area}, Tunis`);
+    sheet.innerHTML = `<div class="grab"></div>
+      <div class="sh-top"><div><h3 id="shName">${v.name}${v.live ? '<span class="tag"><i></i>LIVE</span>' : ''}</h3>
+        <p>${v.street === v.area ? v.area : v.street + ', ' + v.area} · ${distTxt(v.dist)} · ${walk(v.dist)}</p></div>
+        <button class="x" id="shClose" aria-label="Close">×</button></div>
+      <div class="big ${flash ? 'flash' : ''}" style="background:${st.color}">
+        <div class="ring"><i style="background:${st.color}"></i></div>
+        <div><b>${st.label}</b><span>${st.hint}</span></div>
+      </div>
+      <div class="rows">
+        <div class="row">${ic.sync}<span class="k">${ago(v)}</span></div>
+        <div class="row">${ic.time}<span class="${o.open ? 'open' : 'closed'}">${o.open ? 'Open now' : 'Closed now'}</span><span class="k">${o.text}</span></div>
+        <div class="row">${ic.tag}<div class="tags">${v.tags.map(t => `<span>${t}</span>`).join('')}</div></div>
+      </div>
+      <div class="acts">
+        <a class="dir" href="https://www.google.com/maps/dir/?api=1&destination=${dest}" target="_blank" rel="noopener">${ic.go}Directions</a>
+        <button class="share" id="shShare">${ic.share}Share</button>
+      </div>
+      <p class="note">${v.live ? 'Set by the café staff. Changes here the moment they tap.' : 'Sample café for this demo.'} Status is a guide, not a guarantee.</p>`;
+    document.getElementById('shClose').onclick = closeSheet;
+    document.getElementById('shShare').onclick = () => share(v);
+  }
+  function openSheet(id) {
+    openId = id; drawSheet();
+    sheet.classList.add('show'); scrim.classList.add('show'); document.body.classList.add('lock');
+    history.replaceState(null, '', '#' + id);
+  }
+  function closeSheet() {
+    openId = null; sheet.classList.remove('show'); scrim.classList.remove('show'); document.body.classList.remove('lock');
+    history.replaceState(null, '', location.pathname);
+  }
+  scrim.onclick = closeSheet;
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && openId) closeSheet(); });
+  let y0 = null;
+  sheet.addEventListener('touchstart', e => { y0 = sheet.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
+  sheet.addEventListener('touchmove', e => { if (y0 !== null && e.touches[0].clientY - y0 > 0) sheet.style.transform = `translate(-50%, ${e.touches[0].clientY - y0}px)`; }, { passive: true });
+  sheet.addEventListener('touchend', e => {
+    if (y0 === null) return;
+    const dy = e.changedTouches[0].clientY - y0; sheet.style.transform = ''; y0 = null;
+    if (dy > 90) closeSheet();
+  });
+
+  async function share(v) {
+    const url = location.origin + location.pathname + '#' + v.id;
+    const text = `${v.name} is ${WL.STATUS[statusOf(v)].label} right now on WaitLess.`;
+    if (navigator.share) { try { await navigator.share({ title: 'WaitLess', text, url }); } catch (e) {} return; }
+    try { await navigator.clipboard.writeText(url); toast('Link copied', '#D9FA71'); } catch (e) { toast(url, '#D9FA71'); }
   }
 
-  function render() { drawPins(); drawChips(); drawList(); }
+  /* events */
+  const qEl = document.getElementById('q'), box = document.getElementById('searchBox');
+  function setQuery(v) { query = v; qEl.value = v; box.classList.toggle('has', !!v); render(); }
+  qEl.addEventListener('input', () => setQuery(qEl.value));
+  qEl.addEventListener('keydown', e => { if (e.key === 'Enter') qEl.blur(); });
+  document.getElementById('clear').onclick = () => { setQuery(''); qEl.focus(); };
+  document.getElementById('quick').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    setQuery(fold(query) === fold(b.dataset.q) ? '' : b.dataset.q);
+  });
+  document.getElementById('chips').addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) { filter = b.dataset.f; render(); } });
+  document.getElementById('list').addEventListener('click', e => { const c = e.target.closest('.card'); if (c) openSheet(c.dataset.id); });
+  document.getElementById('list').addEventListener('keydown', e => { const c = e.target.closest('.card'); if (c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openSheet(c.dataset.id); } });
+  document.getElementById('pins').addEventListener('click', e => { const p = e.target.closest('.pin'); if (p) openSheet(p.dataset.id); });
 
   let toastTimer;
-  function toast(s) {
-    const t = document.getElementById('toast'), st = WL.STATUS[s];
-    t.querySelector('i').style.background = st.color;
-    t.querySelector('span').textContent = `Café Demo is now ${st.label}`;
+  function toast(msg, color) {
+    const t = document.getElementById('toast');
+    t.querySelector('i').style.background = color;
+    t.querySelector('span').textContent = msg;
     t.classList.add('show'); clearTimeout(toastTimer);
     toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
   }
 
-  let first = true;
   WL.watch(p => {
     const changed = p && demo.s && p.s !== demo.s;
     if (p) { demo.s = p.s; demo.t = p.t; }
     render();
-    if (changed && !first) {
-      toast(p.s);
+    if (changed) {
+      const st = WL.STATUS[p.s];
+      toast(`Café Demo is now ${st.label}`, st.color);
       const el = document.getElementById('v-demo');
       if (el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+      if (openId === 'demo') drawSheet(true);
     }
-    first = false;
   });
-  setInterval(drawList, 30000);
+  setInterval(() => { drawList(); if (openId) drawSheet(); }, 30000);
   render();
+  const start = location.hash.slice(1);
+  if (byId[start]) openSheet(start);
 </script>
 </body>
 </html>

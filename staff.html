@@ -59,6 +59,15 @@
 
   .msg { min-height:22px; margin-top:14px; font-size:14px; font-weight:600; text-align:center; color:var(--lime); transition:opacity .3s; }
   .msg.err { color:#F16D68; }
+  .hist { margin-top:22px; background:var(--ch2); border-radius:20px; padding:14px 16px 6px; }
+  .hist h3 { font-size:13px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); display:flex; }
+  .hist h3 span { margin-left:auto; text-transform:none; letter-spacing:0; font-weight:600; }
+  .hist ul { list-style:none; margin-top:6px; }
+  .hist li { display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px solid #33454A; font-size:14.5px; font-weight:600; }
+  .hist li:first-child { border-top:0; }
+  .hist li i { width:10px; height:10px; border-radius:50%; flex:none; }
+  .hist li em { margin-left:auto; font-style:normal; color:var(--muted); font-weight:500; font-size:13.5px; }
+  .hist .none { color:var(--muted); font-size:13.5px; padding:8px 0 10px; }
   .foot { margin-top:auto; padding-top:20px; display:flex; flex-direction:column; align-items:center; gap:10px; }
   .foot a { color:var(--cream); font-weight:700; font-size:15px; text-decoration:none; background:var(--ch2); padding:13px 20px;
             border-radius:999px; display:flex; align-items:center; gap:8px; }
@@ -85,6 +94,11 @@
   <h2>Tap your café's status right now</h2>
   <div class="btns" id="btns"></div>
   <div class="msg" id="msg"></div>
+
+  <div class="hist">
+    <h3>Today's updates<span id="histCount"></span></h3>
+    <ul id="hist"><li class="none">Loading…</li></ul>
+  </div>
 
   <div class="foot">
     <a href="./" target="_blank" rel="noopener">Open customer view <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 2h7v7M12 2 3 11"/></svg></a>
@@ -115,7 +129,22 @@
     clearTimeout(msgTimer); msgTimer = setTimeout(() => { msg.textContent = ''; }, 4000);
   }
 
-  const watcher = WL.watch(p => show(p), on => {
+  let hist = [];
+  function drawHist() {
+    const el = document.getElementById('hist');
+    document.getElementById('histCount').textContent = hist.length ? `${hist.length} today` : '';
+    el.innerHTML = hist.length ? hist.slice(-5).reverse().map((p, i) => {
+      const s = WL.STATUS[p.s];
+      return `<li><i style="background:${s.color}"></i>${s.label}${i === 0 ? ' <span style="color:var(--lime);font-size:12px;font-weight:700">· now</span>' : ''}<em>${WL.clock(p.t)} · ${WL.ago(p.t)}</em></li>`;
+    }).join('') : '<li class="none">No updates yet today. Tap a status above.</li>';
+  }
+  function addHist(p) {
+    if (!p || hist.some(h => h.id === p.id)) return;
+    hist.push(p); hist.sort((a, b) => a.t - b.t); drawHist();
+  }
+  WL.fetchAll().then(all => { hist = all; drawHist(); }).catch(() => { document.getElementById('hist').innerHTML = '<li class="none">Could not load the history. Check the internet.</li>'; });
+
+  const watcher = WL.watch(p => { show(p); addHist(p); }, on => {
     const c = document.getElementById('conn');
     c.classList.toggle('on', on); c.querySelector('span').textContent = on ? 'Live' : 'Reconnecting';
   });
@@ -126,7 +155,7 @@
     sending = true; b.classList.add('busy'); btns.classList.add('dim');
     try {
       const p = await WL.publish(s);
-      watcher.push(p); show(p);
+      watcher.push(p); show(p); addHist(p);
       if (navigator.vibrate) navigator.vibrate(30);
       say(`Sent. Customers now see ${WL.STATUS[s].label}.`);
     } catch (err) {
@@ -135,7 +164,7 @@
       sending = false; b.classList.remove('busy'); btns.classList.remove('dim');
     }
   });
-  setInterval(() => cur && show(cur), 30000);
+  setInterval(() => { if (cur) show(cur); drawHist(); }, 30000);
 </script>
 </body>
 </html>
